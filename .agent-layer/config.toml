@@ -39,8 +39,8 @@ enabled = true
 [agents.codex]
 enabled = true
 local_config_dir = true
-model = 'gpt-6.2-sol'
-reasoning_effort = 'high'
+model = 'gpt-6.3-astra'
+reasoning_effort = 'medium'
 statusline = true
 
 [agents.codex.agent_specific]
@@ -147,14 +147,6 @@ version_update_on_sync = true
 [[instructions.local]]
 selectors = ['04_conventions.md']
 order = 20
-
-[[instructions.imports]]
-repository = 'https://github.com/nicholasjconn/skills.git'
-selectors = [
-  'instructions/rules.md',
-]
-order = 0
-
 [[instructions.imports]]
 repository = 'https://github.com/nicholasjconn/skills.git'
 selectors = [
