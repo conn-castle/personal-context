@@ -64,6 +64,7 @@ starfield = false
 enabled = true
 
 [agents.grok]
+local_config_dir = true
 disable_memory = true
 enabled = true
 model = 'grok-4.7'
