@@ -1,9 +1,13 @@
 ---
 name: dispatch-agent
-description: Use Agent Dispatch MCP tools only when the user names an external dispatch target or another skill explicitly requires dispatch. Do not use it for generic subagent, second-agent, or fresh-context requests; use the built-in subagent instead.
+description: >-
+  Use a named external agent (e.g., Codex, Claude) or Agent Dispatch when a
+  skill requires it. Use built-in subagents for generic or fresh-context work.
 compatibility: Requires the built-in `agent-layer` MCP server and a configured provider.
-allowed-tools: mcp__agent-layer__dispatch_options mcp__agent-layer__dispatch_start mcp__agent-layer__dispatch_wait mcp__agent-layer__dispatch_continue mcp__agent-layer__dispatch_cancel mcp__agent-layer__dispatch_inspect mcp__agent-layer__dispatch_output
+allowed-tools: mcp__agent-layer__dispatch_options mcp__agent-layer__dispatch_start mcp__agent-layer__dispatch_wait mcp__agent-layer__dispatch_continue mcp__agent-layer__dispatch_fork mcp__agent-layer__dispatch_steer mcp__agent-layer__dispatch_cancel mcp__agent-layer__dispatch_inspect mcp__agent-layer__dispatch_output
 ---
+
+<!-- agent-layer-catalog-skill: dispatch-agent -->
 
 # Dispatch Agent
 
@@ -30,6 +34,15 @@ For parallel work, call `dispatch_start` once per independent conversation and
 retain each handle and invocation_id. Call `dispatch_wait` for those selectors
 in parallel when supported.
 
+## Forking a conversation
+
+When asked to branch, check `fork.supported` in `dispatch_options`. Use
+`dispatch_fork` with the source handle and one prompt source. For siblings
+that need identical history, pass the same completed `from_invocation_id`
+to every call. Otherwise each call selects the latest completed turn, even
+while the parent is busy. Settings are inherited. Keep each child's new
+handle and invocation ID and wait for it independently.
+
 ## Continuing a conversation
 
 After a terminal result, use `dispatch_continue` only for useful follow-up,
@@ -41,6 +54,15 @@ again.
 Use `dispatch_start` when fresh context is required, not `dispatch_continue`.
 Do not continue while `termination_confirmed` is false for the active
 invocation.
+
+## Steering running work
+
+Use `dispatch_steer` to correct or redirect an invocation that is still
+running. Pass exactly one of `handle` or `invocation_id` and one prompt source,
+then wait on the returned `invocation_id`. With `delivery: "native"` the
+invocation is unchanged. With `delivery: "continuation"` it was stopped and a
+new one continues with the prompt, so state any unfinished work that still
+matters. If steering is refused, follow the error; do not start replacement work.
 
 ## Cancelling a conversation
 
